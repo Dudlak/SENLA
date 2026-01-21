@@ -1,11 +1,7 @@
 package task;
 
 import task.DAO.GuestDAO;
-import task.DAO.RoomDAO;
-import task.DAO.ServiceDAO;
 import task.Hotel.Guest;
-import task.Hotel.Room;
-import task.Hotel.Service;
 
 import java.sql.SQLException;
 

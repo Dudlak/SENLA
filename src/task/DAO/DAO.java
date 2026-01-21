@@ -96,11 +96,10 @@ public abstract class DAO<T extends BaseEntity<Long>> {
     public boolean saveTransaction(T entity) {
         try (Connection conn = DatabaseConnection.getInstance().getConnection()) {
 
-            conn.setAutoCommit(false);
+            conn.setAutoCommit(true);
 
             if (save(entity)) {
-
-                conn.commit();
+                //conn.commit();
                 System.out.println("Транзакция успешно завершена");
                 return true;
             } else {

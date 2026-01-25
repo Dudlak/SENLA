@@ -1,5 +1,8 @@
 package task.Menu;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.Logger;
+
 import java.util.Scanner;
 import java.util.Stack;
 
@@ -9,6 +12,8 @@ public class Navigator {
     private Menu currentMenu = null;
     private final Stack<Menu> menuHistory = new Stack<>(); // Стек для хранения истории
     public static Scanner scanner = new Scanner(System.in);
+
+    private static final Logger logger = (Logger) LogManager.getLogger(Navigator.class);
 
     public Navigator(){}
 
@@ -30,19 +35,23 @@ public class Navigator {
 
         MenuItem[] items = currentMenu.getMenuItems();
 
+        // Возврат назад
         if (index == 0) {
-            // Возврат назад
+            logger.info("Выполнение команды: Возврат в предыдущее меню");
             if (!menuHistory.isEmpty()) {
                 currentMenu = menuHistory.pop(); // Извлекаем предыдущее меню
                 System.out.println("Возвращение в " + currentMenu.getName());
+                logger.info("-Успех");
             } else {
                 System.out.println("Это главное меню. Невозможно вернуться назад");
+                logger.warn("Не удалось перейти в предыдущее меню");
             }
             return;
         }
 
+        MenuItem selectedItem = items[index - 1];
         try {
-            MenuItem selectedItem = items[index - 1];
+            logger.info("Выполнение команды: {}", selectedItem.toString());
             selectedItem.doAction(); // Выполняем действие
 
             // Если есть следующее меню — запоминаем текущее и переходим
@@ -50,7 +59,11 @@ public class Navigator {
                 menuHistory.push(currentMenu); // Сохраняем текущее меню в историю
                 currentMenu = selectedItem.getNextMenu();
             }
+            logger.info("-Успех");
         } catch (Throwable e) {
+            logger.error("Ошибка при обработке команды: {}", selectedItem, e);
+            logger.error("Детали ошибки: {}", e.getMessage(), e);
+
             System.out.println("Неверный ввод (" + e + ")");
             scanner.next();
         }

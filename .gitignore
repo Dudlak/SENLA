@@ -3,3 +3,4 @@
 out/
 !**/src/main/**/out/
 /src/TESTS/
+/logs/

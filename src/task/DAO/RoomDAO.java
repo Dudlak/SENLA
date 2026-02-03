@@ -3,41 +3,41 @@ package task.DAO;
 import task.Hotel.Guest;
 import task.Hotel.Room;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-
-import static task.Main.hotel;
+import javax.persistence.*;
+import javax.persistence.criteria.*;
+import java.lang.reflect.ParameterizedType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class RoomDAO extends DAO<Room>{
 
-    @Override
-    protected boolean save(Room room) {
-        String sql = """
-            INSERT INTO rooms (id, cost, number, capacity, stars, status, update_day)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """;
-
-        try (Connection conn = DatabaseConnection.getInstance().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-
-            stmt.setInt(1, hotel.getId(room));
-            stmt.setInt(2, room.getCost());
-            stmt.setInt(3, room.getNumber());
-            stmt.setInt(4, room.getCapacity());
-            stmt.setInt(5, room.getStars());
-            stmt.setString(6, room.getStatus());
-            stmt.setInt(7, room.getUpdateDay());
-
-
-            int rowsAffected = stmt.executeUpdate();
-            return rowsAffected > 0;
-
-        } catch (SQLException e) {
-            System.err.println("Ошибка: " + e.getMessage());
-            return false;
-        }
+    public RoomDAO() {
+        super();
     }
 
+    public RoomDAO(String name) {
+        super(name);
+    }
+
+    public List<Room> findAllWithGuest() {
+        EntityManager em = getEntityManager();
+
+        try {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<Room> query = cb.createQuery(Room.class);
+            Root<Room> root = query.from(Room.class);
+
+            // FETCH для загрузки гостя
+            root.fetch("guest", JoinType.LEFT);
+
+            // Сортировка по номеру комнаты
+            query.select(root).orderBy(cb.asc(root.get("id")));
+
+            return em.createQuery(query).getResultList();
+
+        } finally {
+            em.close();
+        }
+    }
 }

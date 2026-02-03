@@ -2,16 +2,20 @@ package task.Menu;
 
 import task.*;
 import task.Hotel.Guest;
-import task.Hotel.Hotel;
 import task.Hotel.Room;
 
-import java.util.Arrays;
-import java.util.Iterator;
 import java.util.Scanner;
 
 import static task.Main.hotel;
 
 
+/*
+TODO:
+    + переписать команду roomHistory
+    - добавить команду бронирования
+    - добавить просмотр бронирований
+    - добавить использование услуг гостем с комментарием
+*/
 public class Builder {
     Scanner scanner = Navigator.scanner;
 
@@ -29,36 +33,20 @@ public class Builder {
             }
         }, null);
 
-        MenuItem checkDay = new MenuItem("Количество пустых номеров по дате", new IAction() {
+        MenuItem roomCosts = new MenuItem("Цены на комнаты", new IAction() {
             @Override
             public void execute() {
-                System.out.print("Введите день для проверки: ");
-                int number = scanner.nextInt();
-                if (number < hotel.getDAY()) {
-                    System.out.println("Не вижу прошлое(");
-                } else {
-                    Hotel newHotel = hotel.clone();
-                    newHotel.update(number);
-                    System.out.println("Количество пустых номеров в эту дату: " + newHotel.getEmptyRoomsAmount());
-                }
+                System.out.println(hotel.getRoomCosts());
             }
         }, null);
 
-        MenuItem costs = new MenuItem("Цены", new IAction() {
+        MenuItem serviceCosts = new MenuItem("Цены на услуги", new IAction() {
             @Override
             public void execute() {
-                System.out.println(hotel.getCosts("тип"));
+                System.out.println(hotel.getServiceCosts());
             }
         }, null);
 
-        MenuItem costsSorted = new MenuItem("Цены(sorted)", new IAction() {
-            @Override
-            public void execute() {
-                System.out.print("Введите параметр сортировки (тип/цена): ");
-                String command = scanner.next();
-                System.out.println(hotel.getCosts(command));
-            }
-        }, null);
 
         MenuItem addRoom = new MenuItem("Добавить комнату", new IAction() {
             @Override
@@ -83,26 +71,15 @@ public class Builder {
         }, null);
 
         MenuItem roomHistory = new MenuItem("История постояльцев номера", new IAction() {
-// проверить (кажется выводит 2 из 3 постояльцев)
             @Override
             public void execute() {
                 System.out.print("Введите номер комнаты: ");
                 int number = scanner.nextInt();
                 Room room = hotel.getRoom(number);
                 if (room != null) {
-                    System.out.print("История: [");
-                    Iterator<String> iterator = Arrays.stream(room.getGuestsHistory()).iterator();
-                    String next = iterator.next();
-                    if (next != null) {
-                        System.out.print(next);
-                    }
-                    if (iterator.hasNext()) {
-                        next = iterator.next();
-                        if (next != null) {
-                            System.out.println("; "+ next);
-                        }
-                    }
-                    System.out.println("]");
+                    System.out.print("История: " + hotel.getRoomHistory(number));
+                } else {
+                    System.out.println("Не корректный номер комнаты");
                 }
             }
         }, null);
@@ -111,32 +88,26 @@ public class Builder {
             @Override
             public void execute() {
                 for (Room room : hotel.getRooms()) {
-                    System.out.printf("%-65s | id: %d\n", room.display(), hotel.getId(room));
+                    System.out.printf("Комната №%-2d | id: %d\n", room.getId(), room.getId());
                 }
             }
         }, null);
 
-        MenuItem roomsSorted = new MenuItem("Все комнаты(sorted)", new IAction() {
-            @Override
-            public void execute() {
-                System.out.print("Введите параметр сортировки(номер/цена/вместимость/звёзды): ");
-                String command = scanner.next();
-                for (Room room : hotel.getRooms(command)) {
-                    System.out.printf("%-65s | id: %d\n", room.display(), hotel.getId(room));
-                }
-            }
-        }, null);
 
         MenuItem moveInto = new MenuItem("Заселение", new IAction() {
             @Override
             public void execute() {
                 System.out.print("Введите номер комнаты: ");
                 int number = scanner.nextInt();
+                scanner.next(); // сброс буфера
+
+                System.out.print("Введите имя гостя: ");
+                String name = scanner.nextLine();
 
                 System.out.print("Введите длительность приезда: ");
                 int time = scanner.nextInt();
 
-                hotel.moveIntoRoom(number, time);
+                hotel.moveIntoRoom(number, name, time);
             }
         }, null);
 
@@ -144,16 +115,9 @@ public class Builder {
             @Override
             public void execute() {
                 System.out.println("Список пустых комнат: ");
-                System.out.println(hotel.getEmptyRooms());
-            }
-        }, null);
-
-        MenuItem emptyRoomsSorted = new MenuItem("Все пустые комнаты(sorted)", new IAction() {
-            @Override
-            public void execute() {
-                System.out.print("Введите параметр сортировки(номер/цена/вместимость/звёзды): ");
-                String command = scanner.next();
-                System.out.println(hotel.getEmptyRooms(command));
+                for (Room room : hotel.getEmptyRooms()) {
+                    System.out.printf("Комната №%-2d | Cost = %-5s | Вместимость = %-1d | Stars = %d\n" , room.getId(), room.getCost() + "$", room.getCapacity(), room.getStars());
+                }
             }
         }, null);
 
@@ -170,7 +134,7 @@ public class Builder {
                 try {
                     System.out.print("Введите id гостя: ");
                     int id = scanner.nextInt();
-                    Guest guest = hotel.getRoom(id).getGuest();
+                    Guest guest = hotel.getGuest(id);
                     if (guest != null) {
                         System.out.println(guest);
                     }
@@ -183,9 +147,9 @@ public class Builder {
         MenuItem guestPay = new MenuItem("Плата гостя", new IAction() {
             @Override
             public void execute() {
-                System.out.print("Введите номер гостя: ");
-                int number = scanner.nextInt();
-                Guest guest = hotel.getGuest(number);
+                System.out.print("Введите id гостя: ");
+                int id = scanner.nextInt();
+                Guest guest = hotel.getGuest(id);
                 if (guest != null) {
                     System.out.println(guest.getName() + " должен заплатить " + guest.getPay() + "$");
                 }
@@ -197,25 +161,9 @@ public class Builder {
             public void execute() {
                 System.out.print("Введите id гостя: ");
                 int id = scanner.nextInt();
-                Guest guest = hotel.getRoom(id).getGuest();
+                Guest guest = hotel.getGuestWithHistory(id);
                 if (guest != null) {
                     System.out.println(guest.getServices());
-                }
-            }
-        }, null);
-
-        MenuItem guestServicesSorted = new MenuItem("История услуг гостя(sorted)", new IAction() {
-            @Override
-            public void execute() {
-                System.out.print("Введите id гостя: ");
-                int id = scanner.nextInt();
-                Guest guest = hotel.getRoom(id).getGuest();
-                if (guest != null) {
-                    System.out.print("Введите параметр сортировки(цена/дата): ");
-                    String command = scanner.nextLine();
-                    if (command.equals("цена") || command.equals("дата")) {
-                        System.out.println(guest.getServices(command));
-                    }
                 }
             }
         }, null);
@@ -224,15 +172,11 @@ public class Builder {
             @Override
             public void execute() {
                 System.out.print("Введите id гостя: ");
-                int id = scanner.nextInt();
+                int guestId = scanner.nextInt();
                 scanner.nextLine(); //сброс буфера
-                System.out.print("Введите название услуги: ");
-                String command = scanner.nextLine();
-                if (hotel.serviceExists(command)) {
-                    hotel.getRoom(id).getGuest().useService(hotel.getService(command));
-                } else {
-                    System.out.println("Услуга не найдена.");
-                }
+                System.out.print("Введите id услуги: ");
+                long serviceId = scanner.nextInt();
+                hotel.useService(guestId, serviceId);
             }
         }, null);
 
@@ -240,7 +184,7 @@ public class Builder {
             @Override
             public void execute() {
                 for (Guest guest : hotel.getGuests()) {
-                    System.out.printf("%-23s | id: %d\n", guest.display(), hotel.getId(guest));
+                    System.out.printf("%-23s | id: %d\n", guest.getName(), guest.getId());
                 }
             }
         }, null);
@@ -259,40 +203,9 @@ public class Builder {
             }
         }, null);
 
-        MenuItem saveAll = new MenuItem("Сохранить всё", new IAction() {
-            @Override
-            public void execute() {
-                Saver.exportState(hotel);
-            }
-        }, null);
-
-        MenuItem clearSaves = new MenuItem("Удалить все сохранения", new IAction() {
-            @Override
-            public void execute() {
-                System.out.println("Сохранения будут безвозвратно утеряны. Уверены? (д/н)");
-                String choice = scanner.next().toLowerCase();
-                if (choice.equals("д")){
-                    Saver.clear();
-                } else if (choice.equals("н")) {
-                    System.out.println("Удаление отменено.");
-                } else {
-                    System.out.println("Неверный ввод. Удаление отменено.");
-                }
-            }
-        }, null);
-
-        MenuItem loadSaves = new MenuItem("Загрузить все сохранения", new IAction() {
-            @Override
-            public void execute() {
-                hotel = (Hotel) Saver.importState();
-            }
-        }, null);
-
         //все варианты MenuItem[] для подменю
-        MenuItem[] roomItems = {addRoom, room, roomHistory, rooms, roomsSorted, moveInto, emptyRooms, emptyRoomsSorted, emptyRoomsAmount};
-        MenuItem[] guestItems = {moveInto, guest, guestPay, guestServices, guestServicesSorted, guestUseService, guests, guestsAmount};
-        MenuItem[] saveItems = {saveAll, clearSaves, loadSaves};
-
+        MenuItem[] roomItems = {addRoom, room, roomHistory, rooms, moveInto, emptyRooms, emptyRoomsAmount};
+        MenuItem[] guestItems = {moveInto, guest, guestPay, guestServices, guestUseService, guests, guestsAmount};
 
         //команды переходов в подменю
         MenuItem guestMenu = new MenuItem("Управление гостями".toUpperCase(), new IAction() {
@@ -307,17 +220,11 @@ public class Builder {
             }
         }, new Menu("Управление комнатами", roomItems));
 
-        MenuItem saveMenu = new MenuItem("Управление сохранениями".toUpperCase(), new IAction() {
-            @Override
-            public void execute() {
-            }
-        }, new Menu("Управление сохранениями", saveItems));
-
         //MenuItem[] для полного меню
-        MenuItem[] fullItems = {nextDay, checkDay, costs, costsSorted, addRoom, room,
-                roomHistory, rooms, roomsSorted, moveInto, emptyRooms, emptyRoomsSorted,
-                emptyRoomsAmount, guest, guestPay, guestServices, guestServicesSorted,
-                guestUseService, guests, guestsAmount, services, saveAll, clearSaves, loadSaves};
+        MenuItem[] fullItems = {nextDay, addRoom, room,
+                roomHistory, rooms, moveInto, emptyRooms,
+                emptyRoomsAmount, guest, guestPay, guestServices,
+                guestUseService, guests, guestsAmount, services, roomCosts, serviceCosts};
 
         //переход для полного меню
         MenuItem fullMenu = new MenuItem("Полное меню".toUpperCase(), new IAction() {
@@ -327,7 +234,7 @@ public class Builder {
         }, new Menu("Полное меню", fullItems));
 
         //MenuItem[] для главного меню
-        MenuItem[] mainItems = {nextDay, checkDay, costs, costsSorted, services, fullMenu, guestMenu, roomMenu, saveMenu};
+        MenuItem[] mainItems = {nextDay, services, roomCosts, serviceCosts, guestMenu, roomMenu, fullMenu};
 
         this.rootMenu = new Menu("Главное меню", mainItems);
     }

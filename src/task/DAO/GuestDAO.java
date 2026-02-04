@@ -1,39 +1,104 @@
 package task.DAO;
 
 import task.Hotel.Guest;
-import task.Hotel.Hotel;
 
-import java.sql.*;
+import javax.persistence.EntityManager;
+import javax.persistence.NoResultException;
+import javax.persistence.criteria.*;
+import java.util.List;
 
 import static task.Main.hotel;
 
 public class GuestDAO extends DAO<Guest>{
 
-    @Override
-    protected boolean save(Guest guest) {
-        String sql = """
-            INSERT INTO guests (id, name, move_in_day, move_out_day, pay, room_pay)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """;
+    public GuestDAO() {
+        super();
+    }
 
-        try (Connection conn = DatabaseConnection.getInstance().getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+    public GuestDAO(String name) {
+        super(name);
+    }
+
+    public Guest findByIdWithHistory(long id) {
+        EntityManager em = getEntityManager();
+
+        try {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<Guest> query = cb.createQuery(entityClass);
+            Root<Guest> root = query.from(entityClass);
+
+            root.fetch("history", JoinType.LEFT)
+                    .fetch("service", JoinType.LEFT);
 
 
-            stmt.setInt(1, hotel.getId(guest));
-            stmt.setString(2, guest.getName());
-            stmt.setInt(3, guest.getMoveInDay());
-            stmt.setInt(4, guest.getMoveOutDay());
-            stmt.setInt(5, guest.getPay());
-            stmt.setInt(6, guest.getRoomPay());
+            Predicate idPredicate = cb.equal(root.get("id"), id);
+            query.select(root).where(idPredicate);
 
-            int rowsAffected = stmt.executeUpdate();
-            return rowsAffected > 0;
+            return em.createQuery(query).getSingleResult();
 
-        } catch (SQLException e) {
-            System.err.println("Ошибка: " + e.getMessage());
-            return false;
+        } catch (NoResultException _) {
+            System.err.println("Сущность 'гость' по id = " + id + " не найдена");
+            return null;
+        } finally {
+            em.close();
         }
     }
 
+    public Boolean checkInDates(long room_id, int inDate, int outDate) {
+        EntityManager em = getEntityManager();
+
+        try {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<Guest> query = cb.createQuery(entityClass);
+            Root<Guest> root = query.from(entityClass);
+
+            Predicate idPredicate = cb.equal(root.get("room"), room_id);
+
+            Predicate dateConflict = cb.or(
+                    // Гость заезжает в проверяемый период
+                    cb.between(root.get("moveIntoDay"), inDate, outDate),
+                    // Гость выезжает в проверяемый период
+                    cb.between(root.get("moveOutDay"), inDate, outDate),
+                    // Гость живет весь проверяемый период
+                    cb.and(
+                            cb.lessThanOrEqualTo(root.get("moveIntoDay"), inDate),
+                            cb.greaterThanOrEqualTo(root.get("moveOutDay"), outDate)
+                    )
+            );
+
+            query.select(root).where(cb.and(idPredicate, dateConflict));
+
+            List<Guest> list = em.createQuery(query).getResultList();
+            return list.isEmpty();
+
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Guest> getRoomHistory(long room_id, int historyLong) {
+        EntityManager em = getEntityManager();
+
+        try {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<Guest> query = cb.createQuery(entityClass);
+            Root<Guest> root = query.from(entityClass);
+
+
+            Predicate idPredicate = cb.equal(root.get("room"), room_id);
+            Predicate datePredicate = cb.lessThan(root.get("moveOutDay"), hotel.getDAY());
+
+            query.select(root).where(cb.and(idPredicate, datePredicate)).orderBy(cb.desc(root.get("moveOutDay")));
+
+            return em.createQuery(query).setMaxResults(historyLong).getResultList();
+
+        } catch (NoResultException _) {
+            System.err.println("Ошибка определения истории");
+            return null;
+        } finally {
+            em.close();
+        }
+    }
+
+    public void getRoomBookings() {}
 }

@@ -2,109 +2,75 @@ package task.Hotel;
 
 import task.Displayable;
 
-import java.io.Serializable;
+import javax.persistence.*;
 import java.util.*;
 
 import static task.Main.hotel;
 
 /*
-
+TODO:
+    + добавить дату заселения
+    + перевести историю и бронирование комнат в эту таблицу
+    + добавить возможность бронирования
+    + отключить удаление записей в классе Room
 */
 
-public class Guest extends BaseEntity<Long> implements Displayable {
-    Random random = new Random();
+@Entity
+@Table(name = "guests")
+public class Guest  implements Displayable {
 
-    private final String name;
-    private final int moveInDay;
-    private final int moveOutDay;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    @Transient
+    Random random;
+
+    private String name;
+    private int moveIntoDay, moveOutDay;
     private int pay, roomPay;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "room_id"
+    )
+    private Room room;
+
+    @OneToMany(
+            mappedBy = "guest",
+            cascade = CascadeType.MERGE,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
+    )
     private final List<ServiceCase> history = new ArrayList<>();
 
-    public int getRoomPay() {
-        return roomPay;
-    }
 
+    public Guest() {}
 
-    static class ServiceCase {
-        static long lastID;
-        long id;
-        Service service;
-        int date;
-        public ServiceCase(Service service, int date) {
-            lastID++;
-            id = lastID;
-            this.service = service;
-            this.date = date;
-        }
-
-        public ServiceCase(String name, int date, int cost) {
-            this.service = new Service(name, cost);
-            this.date = date;
-        }
-
-        public int getServiceCost() {
-            return service.getCost();
-        }
-
-        public int getServiceDate() {
-            return date;
-        }
-        public String getServiceName() {
-            return service.getName();
-        }
-
-        public long getID() {
-            return id;
-        }
-
-
-
-        @Override
-        public String toString() {
-            return "'" + service.getName() + "'";
-        }
-    }
-
-    private final String[] names = {
-            "ALEXANDER", "MARIA", "DMITRY", "ANNA", "SERGEY",
-            "ELENA", "ANDREY", "OLGA", "ALEXEY", "NATALIA",
-            "IVAN", "IRINA", "MIKHAIL", "TATYANA", "EVGENY",
-            "SVETLANA", "VLADIMIR", "YULIA", "PAVEL", "EKATERINA",
-            "ARTEM", "ANASTASIA", "NIKOLAY", "LYUDMILA", "VIKTOR",
-            "MARINA", "KONSTANTIN", "VALENTINA", "ROMAN", "GALINA",
-            "VYACHESLAV", "LARISA", "GRIGORY", "NADEZHDA", "FEDOR",
-            "VERA", "BORIS", "KSENIYA", "DANIIL", "ZOYA",
-            "VASILY", "SOFIA", "STANISLAV", "DIANA", "TIMOFEY",
-            "ELINA", "GEORGY", "YANA", "SEMEN", "ULYANA"
-    };
-
-    public Guest(int moveOutDay) {
-        name = names[random.nextInt(names.length)];
-        this.moveInDay = hotel.getDAY();
-        this.moveOutDay = moveOutDay;
-    }
-
-    public Guest(String name, int moveInDay, int moveOutDay, int pay) {
+    public Guest(String name, int moveIntoDay, int moveOutDay, Room room) {
         this.name = name;
-        this.moveInDay = moveInDay;
+        this.moveIntoDay = moveIntoDay;
         this.moveOutDay = moveOutDay;
-        this.pay = pay;
-    }
-
-    @Override
-    public String display() {
-        return "Постоялец: '" + getName() + "'";
+        this.room = room;
+        this.roomPay = room.getCost() * (moveOutDay - moveIntoDay);
+        this.pay = roomPay;
     }
 
     @Override
     public String toString() {
-        return "Guest{\n" +
-                "\tname='" + name + "'\n" +
-                "\tmoveInDay=" + moveInDay + "\n" +
-                "\tmoveOutDay=" + moveOutDay + "\n" +
-                "\tpay=" + getPay() + "$\n" +
-                "\thistory=" + history + "\n" +
+        return getName() + " (" + getId() + ")";
+    }
+
+    @Override
+    public String display() {
+        return "Guest{" +
+                "\n\tid = " + id +
+                "\n\tname = '" + name + '\'' +
+                "\n\tmoveIntoDay = " + moveIntoDay +
+                "\n\tmoveOutDay = " + moveOutDay +
+                "\n\tpay = " + pay +
+                "\n\troom = " + room +
+                "\n\thistory = " + history +
                 '}';
     }
 
@@ -112,16 +78,22 @@ public class Guest extends BaseEntity<Long> implements Displayable {
         return name;
     }
 
-    public void useService(Service service){
-        history.add(new ServiceCase(service, hotel.getDAY()));
+    public ServiceCase useService(Service service, String comment){
+        ServiceCase serviceCase = new ServiceCase(service, hotel.getDAY(), this, comment);
+        history.add(serviceCase);
+        pay += serviceCase.getServiceCost();
+        return serviceCase;
+    }
+
+    public ServiceCase useService(Service service){
+        ServiceCase serviceCase = new ServiceCase(service, hotel.getDAY(), this);
+        history.add(serviceCase);
+        pay += serviceCase.getServiceCost();
+        return serviceCase;
     }
 
     public int getMoveOutDay() {
         return moveOutDay;
-    }
-
-    public int getMoveInDay() {
-        return moveInDay;
     }
 
     public void setRoomPay(int roomPay) {
@@ -146,7 +118,7 @@ public class Guest extends BaseEntity<Long> implements Displayable {
     public String getServices(List<ServiceCase> history) {
         String data = "";
         for (ServiceCase serviceCase : history) {
-            data += String.format("\t%-10s - Цена: %-2d$ | Дата: %d\n", serviceCase.service, serviceCase.service.getCost(), serviceCase.date);
+            data += String.format("\t%-15s - Цена: %-2d$ | Дата: %d\n", serviceCase.service, serviceCase.service.getCost(), serviceCase.date);
         }
         return data;
     }
@@ -170,5 +142,53 @@ public class Guest extends BaseEntity<Long> implements Displayable {
 
     public List<ServiceCase> getHistory() {
         return history;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public Random getRandom() {
+        return random;
+    }
+
+    public void setRandom() {
+        this.random = new Random();
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setMoveOutDay(int moveOutDay) {
+        this.moveOutDay = moveOutDay;
+    }
+
+    public void setPay(int pay) {
+        this.pay = pay;
+    }
+
+    public Room getRoom() {
+        return room;
+    }
+
+    public void setRoom_id(Room room) {
+        this.room = room;
+    }
+
+    public int getRoomPay() {
+        return roomPay;
+    }
+
+    public int getMoveIntoDay() {
+        return moveIntoDay;
+    }
+
+    public void setMoveIntoDay(int moveIntoDay) {
+        this.moveIntoDay = moveIntoDay;
     }
 }

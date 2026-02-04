@@ -1,8 +1,28 @@
 package task.Hotel;
 
-public class Service extends BaseEntity<Long> {
+
+import javax.persistence.*;
+
+@Entity
+@Table(name = "services")
+public class Service {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
     private int cost;
-    private final String name;
+    private String name;
+
+    public Service(){}
 
     public Service(String name, int cost){
         this.name = name;
@@ -23,5 +43,9 @@ public class Service extends BaseEntity<Long> {
 
     public String toString() {
         return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 }

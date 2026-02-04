@@ -19,7 +19,7 @@ public class Navigator {
 
     public void printMenu() {
         if (currentMenu != null) {
-            System.out.println("=== " + currentMenu.getName() + " ===\tDay: " + hotel.getDAY());
+            System.out.println("\n=== " + currentMenu.getName() + " ===\tDay: " + hotel.getDAY());
             if (!menuHistory.isEmpty()) {
                 System.out.println("0. Back\n"); // Добавляем опцию "Назад"
             }

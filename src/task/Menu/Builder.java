@@ -4,7 +4,9 @@ import task.*;
 import task.Hotel.Guest;
 import task.Hotel.Room;
 
+import java.util.Arrays;
 import java.util.Scanner;
+import java.util.stream.Stream;
 
 import static task.Main.hotel;
 
@@ -12,14 +14,15 @@ import static task.Main.hotel;
 /*
 TODO:
     + переписать команду roomHistory
-    - добавить команду бронирования
-    - добавить просмотр бронирований
-    - добавить использование услуг гостем с комментарием
+    + добавить команду бронирования
+    + добавить просмотр бронирований
+    + добавить использование услуг гостем с комментарием
+    - автоматизировать формирование меню, переходов и тд
 */
 public class Builder {
     Scanner scanner = Navigator.scanner;
 
-    public Builder(){};
+    public Builder(){}
 
     private Menu rootMenu;
 
@@ -84,11 +87,25 @@ public class Builder {
             }
         }, null);
 
+        MenuItem roomBookings = new MenuItem("Предстоящие бронирования номера", new IAction() {
+            @Override
+            public void execute() {
+                System.out.print("Введите номер комнаты: ");
+                int number = scanner.nextInt();
+                Room room = hotel.getRoom(number);
+                if (room != null) {
+                    System.out.print("Бронирования: " + hotel.getRoomBookings(number));
+                } else {
+                    System.out.println("Не корректный номер комнаты");
+                }
+            }
+        }, null);
+
         MenuItem rooms = new MenuItem("Все комнаты", new IAction() {
             @Override
             public void execute() {
                 for (Room room : hotel.getRooms()) {
-                    System.out.printf("Комната №%-2d | id: %d\n", room.getId(), room.getId());
+                    System.out.printf("Комната №%-2d | status: %s\n", room.getId(), room.getStatus());
                 }
             }
         }, null);
@@ -99,15 +116,37 @@ public class Builder {
             public void execute() {
                 System.out.print("Введите номер комнаты: ");
                 int number = scanner.nextInt();
-                scanner.next(); // сброс буфера
 
-                System.out.print("Введите имя гостя: ");
+                scanner.nextLine();
+
+                System.out.print("Введите имя гостя (для случайного имени оставить пустым): ");
                 String name = scanner.nextLine();
 
                 System.out.print("Введите длительность приезда: ");
                 int time = scanner.nextInt();
 
                 hotel.moveIntoRoom(number, name, time);
+            }
+        }, null);
+
+        MenuItem book = new MenuItem("Забронировать", new IAction() {
+            @Override
+            public void execute() {
+                System.out.print("Введите номер комнаты: ");
+                int number = scanner.nextInt();
+
+                scanner.nextLine(); // сброс буфера
+
+                System.out.print("Введите имя гостя (для случайного имени оставить пустым): ");
+                String name = scanner.nextLine();
+
+                System.out.print("Введите дату приезда: ");
+                int inDay = scanner.nextInt();
+
+                System.out.print("Введите дату отъезда: ");
+                int outDay = scanner.nextInt();
+
+                hotel.book(number, name, inDay, outDay);
             }
         }, null);
 
@@ -180,6 +219,24 @@ public class Builder {
             }
         }, null);
 
+        MenuItem guestUseServiceWithComm = new MenuItem("Использование сервиса гостем с комментарием", new IAction() {
+            @Override
+            public void execute() {
+                System.out.print("Введите id гостя: ");
+                int guestId = scanner.nextInt();
+
+                scanner.nextLine(); //сброс буфера
+
+                System.out.print("Введите id услуги: ");
+                long serviceId = scanner.nextInt();
+
+                System.out.println("Комментарий: ");
+                String comm = scanner.nextLine();
+
+                hotel.useService(guestId, serviceId, comm);
+            }
+        }, null);
+
         MenuItem guests = new MenuItem("Все гости", new IAction() {
             @Override
             public void execute() {
@@ -203,9 +260,11 @@ public class Builder {
             }
         }, null);
 
-        //все варианты MenuItem[] для подменю
+        //все варианты MenuItem[] для разных меню
         MenuItem[] roomItems = {addRoom, room, roomHistory, rooms, moveInto, emptyRooms, emptyRoomsAmount};
-        MenuItem[] guestItems = {moveInto, guest, guestPay, guestServices, guestUseService, guests, guestsAmount};
+        MenuItem[] guestItems = {moveInto, book, guest, guestPay, guestServices, guestUseService, guestUseServiceWithComm, guests, guestsAmount};
+        MenuItem[] mainItems = {nextDay, services, roomCosts, serviceCosts};
+        MenuItem[] fullItems = Stream.of(mainItems, roomItems, guestItems).flatMap(Arrays::stream).toArray(MenuItem[]::new);
 
         //команды переходов в подменю
         MenuItem guestMenu = new MenuItem("Управление гостями".toUpperCase(), new IAction() {
@@ -220,23 +279,20 @@ public class Builder {
             }
         }, new Menu("Управление комнатами", roomItems));
 
-        //MenuItem[] для полного меню
-        MenuItem[] fullItems = {nextDay, addRoom, room,
-                roomHistory, rooms, moveInto, emptyRooms,
-                emptyRoomsAmount, guest, guestPay, guestServices,
-                guestUseService, guests, guestsAmount, services, roomCosts, serviceCosts};
-
-        //переход для полного меню
         MenuItem fullMenu = new MenuItem("Полное меню".toUpperCase(), new IAction() {
             @Override
             public void execute() {
             }
         }, new Menu("Полное меню", fullItems));
 
-        //MenuItem[] для главного меню
-        MenuItem[] mainItems = {nextDay, services, roomCosts, serviceCosts, guestMenu, roomMenu, fullMenu};
+        MenuItem[] nextMenuItems = {guestMenu, roomMenu, fullMenu};
 
-        this.rootMenu = new Menu("Главное меню", mainItems);
+        //MenuItem[] для главного меню
+        MenuItem[] startItems = Stream.of(mainItems, nextMenuItems)
+                .flatMap(Arrays::stream)
+                .toArray(MenuItem[]::new);
+
+        this.rootMenu = new Menu("Главное меню", startItems);
     }
 
     public Menu getRootMenu() {

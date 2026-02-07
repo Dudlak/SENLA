@@ -100,5 +100,27 @@ public class GuestDAO extends DAO<Guest>{
         }
     }
 
-    public void getRoomBookings() {}
+    public List<Guest> getRoomBookings(long room_id) {
+        EntityManager em = getEntityManager();
+
+        try {
+            CriteriaBuilder cb = em.getCriteriaBuilder();
+            CriteriaQuery<Guest> query = cb.createQuery(entityClass);
+            Root<Guest> root = query.from(entityClass);
+
+
+            Predicate idPredicate = cb.equal(root.get("room"), room_id);
+            Predicate datePredicate = cb.greaterThan(root.get("moveIntoDay"), hotel.getDAY());
+
+            query.select(root).where(cb.and(idPredicate, datePredicate)).orderBy(cb.desc(root.get("moveIntoDay")));
+
+            return em.createQuery(query).getResultList();
+
+        } catch (NoResultException _) {
+            System.err.println("Ошибка определения бронирований");
+            return null;
+        } finally {
+            em.close();
+        }
+    }
 }

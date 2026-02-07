@@ -16,6 +16,8 @@ public class MenuController {
     public MenuController() {};
 
     public void run() {
+        System.out.println();
+
         loadConfiguration();
         builder.buildMenu();
         navigator.setCurrentMenu(builder.getRootMenu());
@@ -39,19 +41,6 @@ public class MenuController {
     }
 
     public void loadConfiguration() {
-        System.out.print("Загрузить настройки из файла? (д/н) ");
-        String choice = scanner.next().toLowerCase();
-
-        System.out.println();
-
-        if (choice.equals("д") || choice.equals("y")){
-            config.loadConfiguration(hotel);
-        } else if (choice.equals("н") || choice.equals("n")) {
-            config.loadDefaultConfiguration(hotel);
-        } else {
-            System.out.println("Неверный ввод. Установлены значения по умолчанию");
-            config.loadDefaultConfiguration(hotel);
-        }
-        System.out.println();
+        config.loadConfiguration(hotel);
     }
 }

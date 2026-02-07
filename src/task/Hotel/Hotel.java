@@ -4,12 +4,18 @@ import task.Annotations.ConfigProperty;
 import task.DAO.DAO;
 import task.DAO.GuestDAO;
 import task.DAO.RoomDAO;
-import task.Displayable;
+import task.Properties.Config;
 
+import java.io.IOException;
 import java.util.*;
+
+import static task.Main.config;
+import static task.Main.hotel;
 
 
 public class Hotel{
+
+    @ConfigProperty(propertyName = "DAY")
     private int DAY;
 
     private final DAO<Service> ServiceDAO;
@@ -17,7 +23,7 @@ public class Hotel{
     private final RoomDAO RoomDAO;
     private final DAO<ServiceCase> ServiceCaseDAO;
 
-    @ConfigProperty(configFileName = "config.properties", propertyName = "guestsHistoryLong")
+    @ConfigProperty(propertyName = "guestsHistoryLong")
     private int guestsHistoryLong;
 
     /*
@@ -113,6 +119,10 @@ public class Hotel{
         }
     }
 
+    public List<Guest> getRoomBookings(long room_id) {
+        return GuestDAO.getRoomBookings(room_id);
+    }
+
     public List<Guest> getGuests() {
         return GuestDAO.findAll();
     }
@@ -129,8 +139,9 @@ public class Hotel{
 
 // === Работа с услугами ===
     public void addService(String name, int cost) {
-        
-        ServiceDAO.save(new Service(name, cost));
+        Service service = new Service(name, cost);
+        ServiceDAO.save(service);
+        System.out.println("Услуга \"" + service.getName() + "\" успешно добавлена.");
         
     }
 
@@ -176,9 +187,18 @@ public class Hotel{
     }
 
     public void nextDAY() {
-        DAY++;
+        setDAY(DAY+1);
+    }
+
+    public void setDAY(int day) {
+        DAY = day;
+        try {
+            Config.updateProperty("config.properties", "DAY", String.valueOf(DAY));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
         update();
-        System.out.println("ТЕКУЩИЙ ДЕНЬ: " + DAY);
+        System.out.println("ТЕКУЩИЙ ДЕНЬ: " + day);
     }
 
     public List<Room> getEmptyRooms() {
@@ -221,14 +241,12 @@ public class Hotel{
     }
 
     public int getEmptyRoomsAmount() {
-        
         int counter = 0;
         for (Room room: getRooms()) {
             if (room.getStatus().equals("empty")){
                 counter++;
             }
         }
-        
         return counter;
     }
 
@@ -236,17 +254,6 @@ public class Hotel{
         return getGuests().size();
     }
 
-    public String display(List<? extends Displayable> list) {
-        List<String> data = new ArrayList<>();
-        for (Displayable element : list) {
-            data.add(element.display());
-        }
-        return data.toString();
-    }
-
-    public String display(Displayable obj) {
-        return obj.display();
-    }
 
     public long getGuestsHistoryLong() {
         return guestsHistoryLong;

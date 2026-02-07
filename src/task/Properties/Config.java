@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 
 public class Config {
-    private final String PATH = "task/Properties/";
+    private static final String PATH = "resources/";
 
     public void loadConfiguration(Object configObject) {
         if (configObject == null) {
@@ -28,58 +28,12 @@ public class Config {
         }
     }
 
-    public void loadDefaultConfiguration(Object configObject) {
-        if (configObject == null) {
-            throw new IllegalArgumentException("Config object cannot be null");
-        }
-
-        Class<?> clazz = configObject.getClass();
-        System.out.println("Загрузка конфигурации для: " + clazz.getSimpleName());
-
-        // Обрабатываем все поля класса
-        for (Field field : clazz.getDeclaredFields()) {
-            if (field.isAnnotationPresent(ConfigProperty.class)) {
-                processFieldFromDefault(configObject, field);
-            }
-        }
-    }
-
     // Обрабатывает одно аннотированное поле
     private void processField(Object configObject, Field field) {
         try {
             ConfigProperty annotation = field.getAnnotation(ConfigProperty.class);
 
             String configFile = PATH + annotation.configFileName();
-            String propertyName = getPropertyName(annotation, configObject.getClass(), field);
-            Properties properties = loadProperties(configFile);
-
-            // Получаем значение из свойств
-            String stringValue = properties.getProperty(propertyName);
-
-            if (stringValue != null) {
-                // Преобразуем значение в нужный тип
-                Object value = convertValue(stringValue, field.getType(), annotation.type());
-
-                // Устанавливаем значение в поле
-                field.setAccessible(true);
-                field.set(configObject, value);
-
-                System.out.printf("\tЗагружено: %s = %s%n", propertyName, value);
-            } else {
-                System.out.printf("\tСвойство не найдено: %s%n", propertyName);
-            }
-
-        } catch (Exception e) {
-            System.err.printf("\tОшибка обработки поля %s: %s%n",
-                    field.getName(), e.getMessage());
-        }
-    }
-
-    private void processFieldFromDefault(Object configObject, Field field) {
-        try {
-            ConfigProperty annotation = field.getAnnotation(ConfigProperty.class);
-
-            String configFile = PATH + "default.properties";
             String propertyName = getPropertyName(annotation, configObject.getClass(), field);
             Properties properties = loadProperties(configFile);
 
@@ -212,5 +166,21 @@ public class Config {
         }
 
         return properties;
+    }
+
+
+    public static void updateProperty(String configName, String key, String value) throws IOException {
+        String filePath = "src/" + PATH + configName;
+        Properties props = new Properties();
+
+        try (FileInputStream input = new FileInputStream(filePath)) {
+            props.load(input);
+        }
+
+        props.setProperty(key, value);
+
+        try (FileOutputStream output = new FileOutputStream(filePath)) {
+            props.store(output, "Updated by application");
+        }
     }
 }

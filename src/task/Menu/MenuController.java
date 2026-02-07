@@ -1,22 +1,25 @@
 package task.Menu;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+
 import java.util.Scanner;
 
-import task.Annotations.Inject;
-import static task.Main.config;
 import static task.Main.hotel;
 
+@Controller
 public class MenuController {
-    @Inject
+    @Autowired
     private Builder builder;
-    @Inject
+    @Autowired
     private Navigator navigator;
+
     public Scanner scanner = new Scanner(System.in);
 
     public MenuController() {};
 
     public void run() {
-        loadConfiguration();
+        System.out.println();
         builder.buildMenu();
         navigator.setCurrentMenu(builder.getRootMenu());
 
@@ -36,22 +39,5 @@ public class MenuController {
 
             System.out.println(); // Разделитель
         }
-    }
-
-    public void loadConfiguration() {
-        System.out.print("Загрузить настройки из файла? (д/н) ");
-        String choice = scanner.next().toLowerCase();
-
-        System.out.println();
-
-        if (choice.equals("д") || choice.equals("y")){
-            config.loadConfiguration(hotel);
-        } else if (choice.equals("н") || choice.equals("n")) {
-            config.loadDefaultConfiguration(hotel);
-        } else {
-            System.out.println("Неверный ввод. Установлены значения по умолчанию");
-            config.loadDefaultConfiguration(hotel);
-        }
-        System.out.println();
     }
 }

@@ -24,7 +24,7 @@ public class ServiceCase {
             name = "service_id",
             referencedColumnName = "id"
     )
-    protected Service service;
+    protected ServiceOfHotel serviceOfHotel;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "guest_id", nullable = false)
@@ -34,14 +34,14 @@ public class ServiceCase {
 
     public ServiceCase() {}
 
-    public ServiceCase(Service service, int date, Guest guest) {
-        this.service = service;
+    public ServiceCase(ServiceOfHotel serviceOfHotel, int date, Guest guest) {
+        this.serviceOfHotel = serviceOfHotel;
         this.date = date;
         this.guest = guest;
     }
 
-    public ServiceCase(Service service, int date, Guest guest, String comment) {
-        this.service = service;
+    public ServiceCase(ServiceOfHotel serviceOfHotel, int date, Guest guest, String comment) {
+        this.serviceOfHotel = serviceOfHotel;
         this.date = date;
         this.guest = guest;
         this.comment = comment;
@@ -49,14 +49,14 @@ public class ServiceCase {
 
 
     public int getServiceCost() {
-        return service.getCost();
+        return serviceOfHotel.getCost();
     }
 
     public int getServiceDate() {
         return date;
     }
     public String getServiceName() {
-        return service.getName();
+        return serviceOfHotel.getName();
     }
 
     public long getId() {
@@ -67,12 +67,12 @@ public class ServiceCase {
         this.id = id;
     }
 
-    public Service getService() {
-        return service;
+    public ServiceOfHotel getService() {
+        return serviceOfHotel;
     }
 
-    public void setService(Service service) {
-        this.service = service;
+    public void setService(ServiceOfHotel serviceOfHotel) {
+        this.serviceOfHotel = serviceOfHotel;
     }
 
     public int getDate() {
@@ -85,7 +85,7 @@ public class ServiceCase {
 
     @Override
     public String toString() {
-        return "'" + service.getName() + "'";
+        return "'" + serviceOfHotel.getName() + "'";
     }
 
     public Guest getGuest() {

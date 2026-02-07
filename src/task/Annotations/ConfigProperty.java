@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 @Target(value = ElementType.FIELD)
 @Retention(value = RetentionPolicy.RUNTIME)
 public @interface ConfigProperty {
-    String configFileName() default "default.properties";
+    String configFileName() default "config.properties";
     String propertyName() default "";
     PropertyType type() default PropertyType.AUTO;
 }

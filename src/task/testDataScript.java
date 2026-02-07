@@ -1,7 +1,7 @@
 package task;
 
 
-import task.Hotel.Hotel;
+import task.Hotel.HotelService;
 import java.sql.SQLException;
 
 import static task.Main.hotel;
@@ -9,30 +9,23 @@ import static task.Main.hotel;
 
 public class testDataScript {
 
-    private final String[] names = {
-            "ALEXANDER", "MARIA", "DMITRY", "ANNA", "SERGEY",
-            "ELENA", "ANDREY", "OLGA", "ALEXEY", "NATALIA",
-            "IVAN", "IRINA", "MIKHAIL", "TATYANA", "EVGENY",
-            "SVETLANA", "VLADIMIR", "YULIA", "PAVEL", "EKATERINA",
-            "ARTEM", "ANASTASIA", "NIKOLAY", "LYUDMILA", "VIKTOR",
-            "MARINA", "KONSTANTIN", "VALENTINA", "ROMAN", "GALINA",
-            "VYACHESLAV", "LARISA", "GRIGORY", "NADEZHDA", "FEDOR",
-            "VERA", "BORIS", "KSENIYA", "DANIIL", "ZOYA",
-            "VASILY", "SOFIA", "STANISLAV", "DIANA", "TIMOFEI",
-            "ELINA", "GEORGY", "YANA", "SEMEN", "ULYANA"
-    };
-
     public static void main(String[] args) throws SQLException {
         System.out.println("===TEST DataBase===");
 
-        Main.setTestHotel(new Hotel("createPU"));
+        Main.setTestHotel(new HotelService("createPU"));
+
+        split("Сброс даты");
+
+        hotel.setDAY(0);
+
+        split("Добавление услуг");
 
         hotel.addService("уборка номера",10);
         hotel.addService("такси",20);
         hotel.addService("вечеринка",100);
         hotel.addService("индивидуальная экскурсия",50);
 
-        split();
+        split("Добавление комнат");
 
         hotel.addRoom(100);
         hotel.addRoom(40);
@@ -45,7 +38,7 @@ public class testDataScript {
         hotel.addRoom(22);
         hotel.addRoom(99);
 
-        split();
+        split("Добавление тестовых гостей");
 
         hotel.moveIntoRoom(1, "SERGEY",5);
         hotel.moveIntoRoom(2, "DIMA",1);
@@ -66,7 +59,7 @@ public class testDataScript {
 
         hotel.moveIntoRoom(2, "SLAVIC",1);
 
-        split();
+        split("Тестовые использования услуг");
 
         hotel.nextDAY();
         hotel.nextDAY();
@@ -76,7 +69,7 @@ public class testDataScript {
         hotel.nextDAY();
         hotel.useService(3, 3);
 
-        split();
+        split("Тесты истории комнаты 2 [длина 1;5]");
 
         hotel.setGuestsHistoryLong(1);
         System.out.println("История: " + hotel.getRoomHistory(2));
@@ -84,7 +77,7 @@ public class testDataScript {
         hotel.setGuestsHistoryLong(5);
         System.out.println("История: " + hotel.getRoomHistory(2));
 
-        split();
+        split("Бронирование номеров");
 
         hotel.book(5, "BORODACH", 20, 30);
         hotel.book(3, "VITALIA", 15, 22);
@@ -97,6 +90,10 @@ public class testDataScript {
     }
 
     private static void split() {
-        System.out.print("\n--- Split ---\n\n");
+        split("");
+    }
+
+    private static void split(String text) {
+        System.out.printf("\n--- Split (%s) ---\n\n", text);
     }
 }

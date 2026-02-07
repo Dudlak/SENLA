@@ -1,8 +1,10 @@
 package task;
 
-import task.Hotel.Hotel;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import task.Hotel.HotelService;
 import task.Menu.*;
-import task.Properties.Config;
+import task.Properties.AppConfig;
 
 import java.util.Random;
 
@@ -12,19 +14,21 @@ import java.util.Random;
 
 public class Main {
     public static Random random = new Random();
-    public static Config config = new Config();
-    public static Hotel hotel;
+    public static HotelService hotel;
 
     public static void main(String[] args) throws Exception {
-        hotel = new Hotel();
 
-        MenuController controller = new MenuController();
-        DI.injectDependencies(controller);
+        ApplicationContext context =
+                new AnnotationConfigApplicationContext(AppConfig.class);
+
+
+        hotel = context.getBean(HotelService.class);
+        MenuController controller = context.getBean(MenuController.class);
 
         controller.run();
     }
 
-    public static void setTestHotel(Hotel hotel) {
+    public static void setTestHotel(HotelService hotel) {
         Main.hotel = hotel;
     }
 }

@@ -24,7 +24,7 @@ public class Guest  implements Displayable {
     private long id;
 
     @Transient
-    Random random;
+    Random random = new Random();
 
     private String name;
     private int moveIntoDay, moveOutDay;
@@ -48,7 +48,7 @@ public class Guest  implements Displayable {
     public Guest() {}
 
     public Guest(String name, int moveIntoDay, int moveOutDay, Room room) {
-        this.name = name;
+        setName(name);
         this.moveIntoDay = moveIntoDay;
         this.moveOutDay = moveOutDay;
         this.room = room;
@@ -78,15 +78,15 @@ public class Guest  implements Displayable {
         return name;
     }
 
-    public ServiceCase useService(Service service, String comment){
-        ServiceCase serviceCase = new ServiceCase(service, hotel.getDAY(), this, comment);
+    public ServiceCase useService(ServiceOfHotel serviceOfHotel, String comment){
+        ServiceCase serviceCase = new ServiceCase(serviceOfHotel, hotel.getDAY(), this, comment);
         history.add(serviceCase);
         pay += serviceCase.getServiceCost();
         return serviceCase;
     }
 
-    public ServiceCase useService(Service service){
-        ServiceCase serviceCase = new ServiceCase(service, hotel.getDAY(), this);
+    public ServiceCase useService(ServiceOfHotel serviceOfHotel){
+        ServiceCase serviceCase = new ServiceCase(serviceOfHotel, hotel.getDAY(), this);
         history.add(serviceCase);
         pay += serviceCase.getServiceCost();
         return serviceCase;
@@ -118,7 +118,7 @@ public class Guest  implements Displayable {
     public String getServices(List<ServiceCase> history) {
         String data = "";
         for (ServiceCase serviceCase : history) {
-            data += String.format("\t%-15s - Цена: %-2d$ | Дата: %d\n", serviceCase.service, serviceCase.service.getCost(), serviceCase.date);
+            data += String.format("\t%-15s - Цена: %-2d$ | Дата: %d\n", serviceCase.serviceOfHotel, serviceCase.serviceOfHotel.getCost(), serviceCase.date);
         }
         return data;
     }
@@ -161,7 +161,25 @@ public class Guest  implements Displayable {
     }
 
     public void setName(String name) {
-        this.name = name;
+
+        final String[] names = {
+                "ALEXANDER", "MARIA", "DMITRY", "ANNA", "SERGEY",
+                "ELENA", "ANDREY", "OLGA", "ALEXEY", "NATALIA",
+                "IVAN", "IRINA", "MIKHAIL", "TATYANA", "EVGENY",
+                "SVETLANA", "VLADIMIR", "YULIA", "PAVEL", "EKATERINA",
+                "ARTEM", "ANASTASIA", "NIKOLAY", "LYUDMILA", "VIKTOR",
+                "MARINA", "KONSTANTIN", "VALENTINA", "ROMAN", "GALINA",
+                "VYACHESLAV", "LARISA", "GRIGORY", "NADEZHDA", "FEDOR",
+                "VERA", "BORIS", "KSENIYA", "DANIIL", "ZOYA",
+                "VASILY", "SOFIA", "STANISLAV", "DIANA", "TIMOFEI",
+                "ELINA", "GEORGY", "YANA", "SEMEN", "ULYANA"
+        };
+
+        if (name.isEmpty()) {
+            this.name = names[random.nextInt(names.length)];
+        } else {
+            this.name = name;
+        }
     }
 
     public void setMoveOutDay(int moveOutDay) {

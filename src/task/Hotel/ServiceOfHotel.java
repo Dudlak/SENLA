@@ -5,7 +5,7 @@ import javax.persistence.*;
 
 @Entity
 @Table(name = "services")
-public class Service {
+public class ServiceOfHotel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -22,9 +22,9 @@ public class Service {
     private int cost;
     private String name;
 
-    public Service(){}
+    public ServiceOfHotel(){}
 
-    public Service(String name, int cost){
+    public ServiceOfHotel(String name, int cost){
         this.name = name;
         this.cost = cost;
     }

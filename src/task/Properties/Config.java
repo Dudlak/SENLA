@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 
 public class Config {
-    private static final String PATH = "task/Properties/";
+    private static final String PATH = "resources/";
 
     public void loadConfiguration(Object configObject) {
         if (configObject == null) {

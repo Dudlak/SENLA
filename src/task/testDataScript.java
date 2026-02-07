@@ -1,7 +1,7 @@
 package task;
 
 
-import task.Hotel.Hotel;
+import task.Hotel.HotelService;
 import java.sql.SQLException;
 
 import static task.Main.hotel;
@@ -12,7 +12,7 @@ public class testDataScript {
     public static void main(String[] args) throws SQLException {
         System.out.println("===TEST DataBase===");
 
-        Main.setTestHotel(new Hotel("createPU"));
+        Main.setTestHotel(new HotelService("createPU"));
 
         split("Сброс даты");
 

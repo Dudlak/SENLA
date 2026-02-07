@@ -2,12 +2,15 @@ package task.Menu;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Logger;
+import org.springframework.stereotype.Component;
 
 import java.util.Scanner;
 import java.util.Stack;
 
 import static task.Main.hotel;
 
+
+@Component
 public class Navigator {
     private Menu currentMenu = null;
     private final Stack<Menu> menuHistory = new Stack<>(); // Стек для хранения истории

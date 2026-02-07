@@ -1,24 +1,25 @@
 package task.Menu;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+
 import java.util.Scanner;
 
-import task.Annotations.Inject;
-import static task.Main.config;
 import static task.Main.hotel;
 
+@Controller
 public class MenuController {
-    @Inject
+    @Autowired
     private Builder builder;
-    @Inject
+    @Autowired
     private Navigator navigator;
+
     public Scanner scanner = new Scanner(System.in);
 
     public MenuController() {};
 
     public void run() {
         System.out.println();
-
-        loadConfiguration();
         builder.buildMenu();
         navigator.setCurrentMenu(builder.getRootMenu());
 
@@ -38,9 +39,5 @@ public class MenuController {
 
             System.out.println(); // Разделитель
         }
-    }
-
-    public void loadConfiguration() {
-        config.loadConfiguration(hotel);
     }
 }

@@ -1,44 +1,45 @@
 package task.Hotel;
 
+import org.springframework.beans.factory.annotation.Value;
+
+
+import org.springframework.stereotype.Service;
 import task.Annotations.ConfigProperty;
 import task.DAO.DAO;
 import task.DAO.GuestDAO;
 import task.DAO.RoomDAO;
-import task.Properties.Config;
+import task.Properties.AppConfig;
 
 import java.io.IOException;
 import java.util.*;
 
-import static task.Main.config;
-import static task.Main.hotel;
+@Service
+public class HotelService {
 
-
-public class Hotel{
-
-    @ConfigProperty(propertyName = "DAY")
+    @Value("${hotel.DAY}")
     private int DAY;
 
-    private final DAO<Service> ServiceDAO;
+    private final DAO<ServiceOfHotel> ServiceDAO;
     private final GuestDAO GuestDAO;
     private final RoomDAO RoomDAO;
     private final DAO<ServiceCase> ServiceCaseDAO;
 
-    @ConfigProperty(propertyName = "guestsHistoryLong")
+    @Value("${hotel.guestsHistoryLong}")
     private int guestsHistoryLong;
 
     /*
     TODO:
-        - добавить сохранение текущего дня в файл (при выходе и NextDAY())
+        + добавить сохранение текущего дня в properties (при выходе и NextDAY())
     */
 
-    public Hotel() {
+    public HotelService() {
         ServiceDAO = new DAO<>() {};
         GuestDAO = new GuestDAO();
         RoomDAO = new RoomDAO();
         ServiceCaseDAO = new DAO<>() {};
     }
 
-    public Hotel(String persistence_name) {
+    public HotelService(String persistence_name) {
         ServiceDAO = new DAO<>(persistence_name){};
         GuestDAO = new GuestDAO(persistence_name);
         RoomDAO = new RoomDAO(persistence_name);
@@ -59,9 +60,9 @@ public class Hotel{
     public String getServiceCosts() {
         
         String data = "";
-        List<Service> services = ServiceDAO.findAll();
-        for (Service service : services) {
-            data += String.format("\t%-25s | Cost: %d\n", service.getName(), service.getCost());
+        List<ServiceOfHotel> services = ServiceDAO.findAll();
+        for (ServiceOfHotel serviceOfHotel : services) {
+            data += String.format("\t%-25s | Cost: %d\n", serviceOfHotel.getName(), serviceOfHotel.getCost());
         }
         
         return data;
@@ -139,17 +140,17 @@ public class Hotel{
 
 // === Работа с услугами ===
     public void addService(String name, int cost) {
-        Service service = new Service(name, cost);
-        ServiceDAO.save(service);
-        System.out.println("Услуга \"" + service.getName() + "\" успешно добавлена.");
+        ServiceOfHotel serviceOfHotel = new ServiceOfHotel(name, cost);
+        ServiceDAO.save(serviceOfHotel);
+        System.out.println("Услуга \"" + serviceOfHotel.getName() + "\" успешно добавлена.");
         
     }
 
     public void useService(long guest_id, long service_id, String comment) {
         Guest guest = getGuestWithHistory(guest_id);
-        Service service = getService(service_id);
-        if (ServiceCaseDAO.save(guest.useService(service, comment))) {
-            System.out.println("Использование услуги '" + service.getName() + "' гостем '" + guest.getName() + "' зарегистрировано.");
+        ServiceOfHotel serviceOfHotel = getService(service_id);
+        if (ServiceCaseDAO.save(guest.useService(serviceOfHotel, comment))) {
+            System.out.println("Использование услуги '" + serviceOfHotel.getName() + "' гостем '" + guest.getName() + "' зарегистрировано.");
         }
     }
 
@@ -160,15 +161,15 @@ public class Hotel{
     public String displayServices() {
         
         String data = "";
-        List<Service> services = ServiceDAO.findAll();
-        for (Service el : services){
+        List<ServiceOfHotel> services = ServiceDAO.findAll();
+        for (ServiceOfHotel el : services){
             data += String.format("Услуга №%-2d — %-15s | Цена = $ %-3d\n", services.indexOf(el) + 1, el, el.getCost());
         }
         
         return data;
     }
 
-    public Service getService(long id) {
+    public ServiceOfHotel getService(long id) {
         return ServiceDAO.findById(id);
     }
 
@@ -193,7 +194,7 @@ public class Hotel{
     public void setDAY(int day) {
         DAY = day;
         try {
-            Config.updateProperty("config.properties", "DAY", String.valueOf(DAY));
+            AppConfig.updateProperty("config.properties", "hotel.DAY", String.valueOf(DAY));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

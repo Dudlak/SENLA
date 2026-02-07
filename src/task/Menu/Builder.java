@@ -1,5 +1,6 @@
 package task.Menu;
 
+import org.springframework.stereotype.Component;
 import task.*;
 import task.Hotel.Guest;
 import task.Hotel.Room;
@@ -19,6 +20,8 @@ TODO:
     + добавить использование услуг гостем с комментарием
     - автоматизировать формирование меню, переходов и тд
 */
+
+@Component
 public class Builder {
     Scanner scanner = Navigator.scanner;
 

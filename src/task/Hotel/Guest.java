@@ -78,15 +78,15 @@ public class Guest  implements Displayable {
         return name;
     }
 
-    public ServiceCase useService(Service service, String comment){
-        ServiceCase serviceCase = new ServiceCase(service, hotel.getDAY(), this, comment);
+    public ServiceCase useService(ServiceOfHotel serviceOfHotel, String comment){
+        ServiceCase serviceCase = new ServiceCase(serviceOfHotel, hotel.getDAY(), this, comment);
         history.add(serviceCase);
         pay += serviceCase.getServiceCost();
         return serviceCase;
     }
 
-    public ServiceCase useService(Service service){
-        ServiceCase serviceCase = new ServiceCase(service, hotel.getDAY(), this);
+    public ServiceCase useService(ServiceOfHotel serviceOfHotel){
+        ServiceCase serviceCase = new ServiceCase(serviceOfHotel, hotel.getDAY(), this);
         history.add(serviceCase);
         pay += serviceCase.getServiceCost();
         return serviceCase;
@@ -118,7 +118,7 @@ public class Guest  implements Displayable {
     public String getServices(List<ServiceCase> history) {
         String data = "";
         for (ServiceCase serviceCase : history) {
-            data += String.format("\t%-15s - Цена: %-2d$ | Дата: %d\n", serviceCase.service, serviceCase.service.getCost(), serviceCase.date);
+            data += String.format("\t%-15s - Цена: %-2d$ | Дата: %d\n", serviceCase.serviceOfHotel, serviceCase.serviceOfHotel.getCost(), serviceCase.date);
         }
         return data;
     }

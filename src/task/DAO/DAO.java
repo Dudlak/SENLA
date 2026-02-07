@@ -1,6 +1,5 @@
 package task.DAO;
 
-
 import javax.persistence.*;
 import javax.persistence.criteria.*;
 import java.lang.reflect.ParameterizedType;

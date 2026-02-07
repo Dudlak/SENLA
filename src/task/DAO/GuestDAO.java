@@ -28,7 +28,7 @@ public class GuestDAO extends DAO<Guest>{
             Root<Guest> root = query.from(entityClass);
 
             root.fetch("history", JoinType.LEFT)
-                    .fetch("service", JoinType.LEFT);
+                    .fetch("serviceOfHotel", JoinType.LEFT);
 
 
             Predicate idPredicate = cb.equal(root.get("id"), id);
